@@ -14,10 +14,10 @@ import * as THREE from 'three'
 
 const query = new URLSearchParams(location.search)
 const CFG = {
-  // ?fake=1 (test flow): no Immersal call and no ring; localization "succeeds"
-  // as soon as both violet step dots are reached.
-  fake: !!query.get('fake'),
-  dots: query.get('fake') ? 0 : Number(query.get('dots') || 12),
+  dots: Number(query.get('dots') || 12),
+  // ?fake=N (test flow): no Immersal call; localization "succeeds" once N ring dots are scanned.
+  fakeAfter: Number(query.get('fake') || 0),
+  stepDots: false, // violet "walk toward me" dots before the ring (removed from the flow)
   radius: 2, // m from the user
   aimAngle: THREE.MathUtils.degToRad(11), // a dot is "in the reticle" inside this cone
   chargeTime: 0.7, // s of steady aiming to scan a dot
@@ -65,6 +65,7 @@ export function createOnboarding({tracker, localize, busy, fails, mapName, settl
     startedAt: 0,
     loadingDone: false,
     finishing: false,
+    fakeScanned: 0,
   }
   let scene, camera
   const trackingReady = () => !!tracker.prev && tracker.tracking !== 'LIMITED'
@@ -133,7 +134,7 @@ export function createOnboarding({tracker, localize, busy, fails, mapName, settl
       scene.add(group)
       s.dots.push({group, core, halo, charge: 0, scanned: false, foundAt: 0, phase: Math.random() * 6, yOffset: y - camera.position.y})
     }
-    for (const side of [-1, 1]) {
+    for (const side of CFG.stepDots ? [-1, 1] : []) {
       const a = heading + side * CFG.stepAngle
       const d = makeDot(COLORS.step)
       d.step = true
@@ -161,7 +162,7 @@ export function createOnboarding({tracker, localize, busy, fails, mapName, settl
 
   /** Phase 1 shows only the violet step dots, while SLAM still initializes and
    *  until both are reached. Phase 2 shows only the ring. */
-  const stepPhase = () => (CFG.fake || !trackingReady()) && s.dots.some((d) => d.step && !d.scanned)
+  const stepPhase = () => !trackingReady() && s.dots.some((d) => d.step && !d.scanned)
   const ringDots = () => s.dots.filter((d) => !d.step)
   const stepDots = () => s.dots.filter((d) => d.step)
   /** Keep the dots at eye level. With metric SLAM the engine puts the floor at
@@ -276,7 +277,7 @@ export function createOnboarding({tracker, localize, busy, fails, mapName, settl
 
     // Hand over once localized, the wave has played, and metric tracking is ready.
     const waved = !s.ringShown || now - s.found?.at > CFG.waveMs // let the ring's green wave play
-    if (s.found && !s.finishing && !phase1 && (CFG.fake || (trackingReady() && settled())) && waved) finish()
+    if (s.found && !s.finishing && !phase1 && (CFG.fakeAfter || (trackingReady() && settled())) && waved) finish()
   }
 
   /** Swap the loader for the "Commencer" button once the camera runs. */
@@ -295,8 +296,8 @@ export function createOnboarding({tracker, localize, busy, fails, mapName, settl
     d.charge = 0
     navigator.vibrate?.(30)
     updateProgress()
-    if (!CFG.fake) localize()
-    else if (stepDots().every((x) => x.scanned)) onFix({map: null})
+    if (!CFG.fakeAfter) localize()
+    else if (!d.step && ++s.fakeScanned >= CFG.fakeAfter) onFix({map: null})
     // Full lap of the ring without a fix: start another one.
     if (!d.step && ringDots().every((x) => x.scanned) && !s.found) {
       setTimeout(() => {
