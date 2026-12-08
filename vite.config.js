@@ -23,6 +23,7 @@ export default defineConfig({
         scan: resolve('client/scan.html'),
         onboarding: resolve('client/onboarding/index.html'),
         directions: resolve('client/directions/index.html'),
+        search: resolve('client/search/index.html'),
       },
     },
   },

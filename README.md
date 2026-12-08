@@ -58,7 +58,8 @@ server/immersal.mjs    Immersal REST client (list, metadataget, sparse, binary /
 client/index.html      Home: links to Onboarding, Directions, Scan
 client/ar.html         AR page   → client/src/ar.js
 client/onboarding/     PNG mock-up flow over the camera (images/*.png)
-client/directions/     PNG mock-up flow over the camera (images/*.png) — both use client/src/png-flow.js
+client/directions/     PNG mock-up flow over the camera (images/*.png)
+client/search/         PNG mock-up flow over the camera (images/*.png) — all three use client/src/png-flow.js
 client/scan.html       Redirects to /ar.html?scan=1: AR page with the scan onboarding (client/src/onboarding.js)
 client/src/xr-shared.js  8th Wall pipeline helpers + VPS call shared by both pages
 client/editor.html     Editor    → client/src/editor.js (three.js + Spark splat renderer)
