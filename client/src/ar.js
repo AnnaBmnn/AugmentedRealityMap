@@ -675,6 +675,10 @@ const onb =
         onDone: () => {},
       })
     : null
+if (onb && params.get('fake')) {
+  state.auto = false // fake localization (test flow): never call Immersal
+  $('autoBtn').classList.remove('on')
+}
 if (onb) {
   $('scanStartBtn').onclick = async () => {
     onb.begin()

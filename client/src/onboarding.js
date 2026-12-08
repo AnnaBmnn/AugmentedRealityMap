@@ -12,8 +12,11 @@
 
 import * as THREE from 'three'
 
+const query = new URLSearchParams(location.search)
 const CFG = {
-  dots: Number(new URLSearchParams(location.search).get('dots') || 12),
+  dots: Number(query.get('dots') || 12),
+  // ?fake=N (test flow): no Immersal call; localization "succeeds" once N ring dots are scanned.
+  fakeAfter: Number(query.get('fake') || 0),
   radius: 2, // m from the user
   aimAngle: THREE.MathUtils.degToRad(11), // a dot is "in the reticle" inside this cone
   chargeTime: 0.7, // s of steady aiming to scan a dot
@@ -287,7 +290,10 @@ export function createOnboarding({tracker, localize, busy, fails, mapName, settl
     d.charge = 0
     navigator.vibrate?.(30)
     updateProgress()
-    localize()
+    if (CFG.fakeAfter) {
+      if (!d.step) s.fakeScanned = (s.fakeScanned || 0) + 1
+      if (s.fakeScanned >= CFG.fakeAfter) onFix({map: null})
+    } else localize()
     // Full lap of the ring without a fix: start another one.
     if (!d.step && ringDots().every((x) => x.scanned) && !s.found) {
       setTimeout(() => {
