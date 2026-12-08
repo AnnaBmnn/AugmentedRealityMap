@@ -14,14 +14,14 @@ import * as THREE from 'three'
 
 const query = new URLSearchParams(location.search)
 const CFG = {
-  dots: Number(query.get('dots') || 12),
-  // ?fake=N (test flow): no Immersal call; localization "succeeds" once N ring dots are scanned.
-  fakeAfter: Number(query.get('fake') || 0),
+  // ?fake=1 (test flow): no Immersal call and no ring; localization "succeeds"
+  // as soon as both violet step dots are reached.
+  fake: !!query.get('fake'),
+  dots: query.get('fake') ? 0 : Number(query.get('dots') || 12),
   radius: 2, // m from the user
   aimAngle: THREE.MathUtils.degToRad(11), // a dot is "in the reticle" inside this cone
   chargeTime: 0.7, // s of steady aiming to scan a dot
   maxAngularSpeed: 0.8, // rad/s; above this the phone moves too fast (blur)
-  minLoadingMs: 4000, // keep the steps on screen at least this long
   // "Step" dots: two violet dots ahead-left/right, validated by walking toward
   // them. They occupy the user while metric SLAM initializes (not a speed-up).
   stepAngle: THREE.MathUtils.degToRad(35), // either side of the initial heading
@@ -92,6 +92,13 @@ export function createOnboarding({tracker, localize, busy, fails, mapName, settl
     $('loadingText').textContent = 'Chargement du moteur AR…'
   }
 
+  // The steps screen stays until the user taps "Commencer" (shown once the camera runs).
+  $('loadingGoBtn').onclick = () => {
+    s.loadingDone = true
+    $('loading').classList.add('hidden')
+    mark('loading-hidden')
+  }
+
   function engineLoaded() {
     mark('engine-loaded')
     $('loadingText').textContent = 'Démarrage de la caméra…'
@@ -154,7 +161,7 @@ export function createOnboarding({tracker, localize, busy, fails, mapName, settl
 
   /** Phase 1 shows only the violet step dots, while SLAM still initializes and
    *  until both are reached. Phase 2 shows only the ring. */
-  const stepPhase = () => !trackingReady() && s.dots.some((d) => d.step && !d.scanned)
+  const stepPhase = () => (CFG.fake || !trackingReady()) && s.dots.some((d) => d.step && !d.scanned)
   const ringDots = () => s.dots.filter((d) => !d.step)
   const stepDots = () => s.dots.filter((d) => d.step)
   /** Keep the dots at eye level. With metric SLAM the engine puts the floor at
@@ -179,6 +186,7 @@ export function createOnboarding({tracker, localize, busy, fails, mapName, settl
     // Rotation is valid while SLAM is still initializing, so aiming works from the first pose.
     const posed = !!tracker.prev
     followHeight(dt, posed)
+    if (!s.loadingDone) return // dots only start once the steps screen is dismissed
     const steady = posed && tracker.angularSpeed < CFG.maxAngularSpeed
 
     // Two phases: violet step dots alone while SLAM initializes, then the ring —
@@ -268,20 +276,17 @@ export function createOnboarding({tracker, localize, busy, fails, mapName, settl
 
     // Hand over once localized, the wave has played, and metric tracking is ready.
     const waved = !s.ringShown || now - s.found?.at > CFG.waveMs // let the ring's green wave play
-    if (s.found && !s.finishing && !phase1 && trackingReady() && settled() && waved) finish()
+    if (s.found && !s.finishing && !phase1 && (CFG.fake || (trackingReady() && settled())) && waved) finish()
   }
 
-  /** Hide the loading screen at the first pose, but leave the steps up long enough to be read. */
-  function updateLoading(now) {
+  /** Swap the loader for the "Commencer" button once the camera runs. */
+  function updateLoading() {
     if (tracker.prev) mark('first-pose')
     if (trackingReady()) mark('tracking-ready')
-    if (s.loadingDone) return
-    if (tracker.prev) $('loadingText').textContent = 'Presque prêt…'
-    if (tracker.prev && now - s.startedAt > CFG.minLoadingMs) {
-      s.loadingDone = true
-      $('loading').classList.add('hidden')
-      mark('loading-hidden')
-    }
+    if (s.loadingDone || !tracker.prev || s.goShown) return
+    s.goShown = true
+    $('loadingLoader').classList.add('hidden')
+    $('loadingGoBtn').classList.remove('hidden')
   }
 
   function scanDot(d) {
@@ -290,10 +295,8 @@ export function createOnboarding({tracker, localize, busy, fails, mapName, settl
     d.charge = 0
     navigator.vibrate?.(30)
     updateProgress()
-    if (CFG.fakeAfter) {
-      if (!d.step) s.fakeScanned = (s.fakeScanned || 0) + 1
-      if (s.fakeScanned >= CFG.fakeAfter) onFix({map: null})
-    } else localize()
+    if (!CFG.fake) localize()
+    else if (stepDots().every((x) => x.scanned)) onFix({map: null})
     // Full lap of the ring without a fix: start another one.
     if (!d.step && ringDots().every((x) => x.scanned) && !s.found) {
       setTimeout(() => {
@@ -325,12 +328,12 @@ export function createOnboarding({tracker, localize, busy, fails, mapName, settl
     } else if (phase1) {
       const best = Math.max(...stepDots().filter((x) => !x.scanned).map((x) => x.charge))
       text = best > 0.05 ? 'Encore un peu…' : 'Faites un pas vers un point violet'
-      if (s.found) text = `Position trouvée ! ${text}`
+      if (s.found) text = `Localisation trouvée ! ${text}`
     } else if (s.found) {
-      if (trackingReady() && settled()) text = 'Position trouvée !'
+      if (trackingReady() && settled()) text = 'Localisation trouvée !'
       else {
         loading = true
-        text = now - s.found.at > 5000 ? 'Finalisation… faites un petit pas de côté' : 'Position trouvée · finalisation…'
+        text = now - s.found.at > 5000 ? 'Finalisation… faites un petit pas de côté' : 'Localisation trouvée · finalisation…'
       }
     } else if (aimed && steady) text = 'Ne bougez plus…'
     else if (!steady) text = 'Plus lentement…'

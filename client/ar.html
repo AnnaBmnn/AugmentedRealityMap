@@ -37,7 +37,8 @@
         <li>Visez un point avec le cercle et <b>gardez le téléphone immobile</b> : il change de couleur.</li>
         <li>Tournez-vous lentement jusqu'à ce que <b>tout devienne vert</b>.</li>
       </ol>
-      <div class="loader" role="status"><span class="spinner" aria-hidden="true"></span><span id="loadingText">Chargement en cours…</span></div>
+      <div id="loadingLoader" class="loader" role="status"><span class="spinner" aria-hidden="true"></span><span id="loadingText">Chargement en cours…</span></div>
+      <button id="loadingGoBtn" class="primary big hidden">Commencer</button>
     </div>
   </div>
 
@@ -63,7 +64,7 @@
   <div id="success" class="hidden">
     <div class="intro-card">
       <div class="check">✓</div>
-      <h1>Position trouvée</h1>
+      <h1>Localisation trouvée</h1>
       <p id="successText">Vous êtes localisé.</p>
     </div>
   </div>
