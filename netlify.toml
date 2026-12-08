@@ -4,6 +4,9 @@
 
 [build.environment]
   NODE_VERSION = "22"
+  # Not secrets: the port is the local dev default and map IDs are in data/*.json.
+  # IMMERSAL_TOKEN stays scanned.
+  SECRETS_SCAN_OMIT_KEYS = "API_PORT,IMMERSAL_MAP_IDS"
 
 [functions]
   node_bundler = "esbuild"
