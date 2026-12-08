@@ -1,0 +1,9 @@
+[build]
+  command = "npm run build"   # npm install runs first and its postinstall copies the 8th Wall engine
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  node_bundler = "esbuild"
