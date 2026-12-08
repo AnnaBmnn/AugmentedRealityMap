@@ -1,0 +1,21 @@
+{
+  "splats": {},
+  "routes": [
+    {
+      "name": "Couloir",
+      "mapId": 153749,
+      "steps": [
+        "Point_1",
+        "Point_2"
+      ]
+    },
+    {
+      "name": "Classe → Ascensceur",
+      "mapId": 153788,
+      "steps": [
+        "Classe",
+        "Ascensceur"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+[
+  {
+    "id": "mwv7htwn",
+    "mapId": 153748,
+    "name": "POI 1",
+    "color": "#1f6feb",
+    "position": [
+      -0.282,
+      0.504,
+      1.611
+    ]
+  },
+  {
+    "id": "mwv8bt5y",
+    "mapId": 153749,
+    "name": "Point_1",
+    "color": "#1f6feb",
+    "position": [
+      0.013,
+      -0.293,
+      5.417
+    ]
+  },
+  {
+    "id": "mwv8c8af",
+    "mapId": 153749,
+    "name": "Point_2",
+    "color": "#1f6feb",
+    "position": [
+      -0.067,
+      -1.214,
+      1.34
+    ]
+  },
+  {
+    "id": "mwwgn8we",
+    "mapId": 153788,
+    "name": "Ascensceur",
+    "color": "#1f6feb",
+    "position": [
+      -1.283,
+      0.492,
+      2.534
+    ]
+  },
+  {
+    "id": "mwwgnnk8",
+    "mapId": 153788,
+    "name": "Classe",
+    "color": "#1f6feb",
+    "position": [
+      -1.823,
+      0.34,
+      -3.463
+    ]
+  }
+]

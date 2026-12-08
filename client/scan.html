@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Scan des environs</title>
+  <!-- The scan onboarding runs inside the AR page so the scan overlaps SLAM
+       initialization and the localization carries straight over to the map. -->
+  <script>
+    const q = new URLSearchParams(location.search)
+    q.set('scan', '1')
+    location.replace('/?' + q)
+  </script>
+</head>
+<body style="background:#0b0d12"></body>
+</html>

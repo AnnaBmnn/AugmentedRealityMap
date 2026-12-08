@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>Test — caméra + PNG</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+    body {
+      touch-action: none;            /* no double-tap zoom / scroll */
+      -webkit-user-select: none; user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #cam, #overlay {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+    }
+    #cam { object-fit: cover; }
+    #overlay { object-fit: contain; pointer-events: none; }
+    #counter, #msg {
+      position: fixed; left: 50%; transform: translateX(-50%);
+      font: 14px/1.3 system-ui, sans-serif; color: #fff;
+      background: rgba(0,0,0,.5); padding: 6px 12px; border-radius: 999px;
+      pointer-events: none;
+    }
+    #counter { bottom: calc(16px + env(safe-area-inset-bottom)); }
+    #msg { top: 50%; transform: translate(-50%, -50%); text-align: center; border-radius: 12px; max-width: 80vw; }
+    #msg:empty { display: none; }
+  </style>
+</head>
+<body>
+  <video id="cam" autoplay muted playsinline></video>
+  <img id="overlay" alt="" />
+  <div id="counter"></div>
+  <div id="msg"></div>
+  <script type="module" src="./test.js"></script>
+</body>
+</html>

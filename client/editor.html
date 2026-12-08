@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Map Editor</title>
+  <link rel="stylesheet" href="/src/style.css" />
+  <style>
+    body { display: grid; grid-template-columns: 320px 1fr; height: 100vh; overflow: hidden; }
+    aside { background: #11141b; border-right: 1px solid #222833; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+    aside h1 { font-size: 17px; margin: 0; }
+    aside h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 6px 0 0; }
+    aside .row { display: flex; gap: 6px; flex-wrap: wrap; }
+    aside button, aside select, aside input { min-height: 34px; padding: 6px 10px; border-radius: 8px; font-size: 13px; }
+    aside input { background: #0b0d12; color: var(--fg); border: 1px solid #2a3140; width: 100%; }
+    .poi { background: #171b24; border-radius: 10px; padding: 8px; display: grid; gap: 6px; }
+    .poi.sel { outline: 2px solid var(--accent); }
+    .hint { color: var(--muted); font-size: 12px; }
+    #view { position: relative; }
+    #view canvas { display: block; width: 100%; height: 100%; }
+    #status { position: absolute; left: 12px; bottom: 12px; }
+    @media (max-width: 720px) { body { grid-template-columns: 1fr; grid-template-rows: 45vh 1fr; } aside { order: 2; } }
+  </style>
+</head>
+<body>
+  <aside>
+    <h1>Map Editor</h1>
+    <div>
+      <h2>Immersal map</h2>
+      <select id="mapSelect" style="width:100%"></select>
+      <p class="hint" id="mapHint"></p>
+    </div>
+
+    <div>
+      <h2>Gaussian splat (optional)</h2>
+      <p class="hint">Drop .ply / .spz / .splat files into <code>data/splats/</code>, then align the splat to the cyan point cloud.</p>
+      <select id="splatSelect" style="width:100%"><option value="">— none —</option></select>
+      <div class="row" style="margin-top:6px">
+        <button data-mode="translate">Move (W)</button>
+        <button data-mode="rotate">Rotate (E)</button>
+        <button data-mode="scale">Scale (R)</button>
+        <button id="flipBtn" title="Many splats are upside down">Flip X</button>
+        <button id="saveSplat" class="primary">Save alignment</button>
+      </div>
+    </div>
+
+    <div>
+      <h2>Points of interest</h2>
+      <p class="hint">Click <b>＋ Add POI</b> (or Shift + click) near the cyan points. Changes save automatically.</p>
+      <div class="row" style="margin-bottom:8px">
+        <button id="addPoi" class="primary">＋ Add POI</button>
+        <button id="savePois">Save now</button>
+      </div>
+      <div id="poiList" style="display:grid;gap:8px"></div>
+    </div>
+    <p class="hint">Open the AR view on your phone: <code>https://&lt;your-mac-ip&gt;:5173/</code></p>
+  </aside>
+  <main id="view"><span class="pill" id="status">Loading…</span></main>
+  <script type="module" src="/src/editor.js"></script>
+</body>
+</html>

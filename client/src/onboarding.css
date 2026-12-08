@@ -1,0 +1,69 @@
+:root { --idle: #c9d1d9; --charge: #f2b705; --scanned: #00e5ff; --found: #3fd16b; }
+
+/* Intro + success cards */
+#intro, #success { position: fixed; inset: 0; z-index: 21; display: grid; place-items: center; padding: 24px; background: #0b0d12; }
+#success { background: rgba(11,13,18,.72); backdrop-filter: blur(6px); }
+.intro-card { max-width: 380px; text-align: center; }
+.intro-card h1 { margin: 0 0 24px; font-size: 24px; }
+.intro-card ol { text-align: left; color: var(--muted); padding-left: 22px; margin: 0 0 24px; }
+.intro-card li { margin-bottom: 8px; }
+.intro-card li b { color: var(--fg); font-weight: 600; }
+.intro-card p { color: var(--muted); margin: 0 0 20px; }
+.intro-card .small { margin-top: 16px; font-size: 13px; }
+.intro-card a { color: var(--muted); }
+.intro-card button { width: 100%; }
+
+/* Scan HUD */
+#scanHud { position: fixed; inset: 0; z-index: 5; pointer-events: none; }
+.progress { position: absolute; left: 16px; right: 16px; top: calc(env(safe-area-inset-top) + 12px); background: var(--bg); border-radius: 14px; padding: 10px 14px; backdrop-filter: blur(8px); }
+.progress-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+.progress-label span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; }
+.progress-track { height: 6px; border-radius: 3px; background: rgba(255,255,255,.12); overflow: hidden; }
+#progressBar { height: 100%; width: 0; background: var(--scanned); border-radius: 3px; transition: width .35s ease, background .35s; }
+#progressBar.found { background: var(--found); }
+
+#reticle { position: absolute; left: 50%; top: 50%; width: 84px; height: 84px; transform: translate(-50%, -50%); transition: transform .2s; --c: #fff; }
+#reticle svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 1px 4px rgba(0,0,0,.6)); }
+#reticle circle { fill: none; transition: stroke .2s, fill .2s; }
+.ring-bg { stroke: rgba(255,255,255,.35); stroke-width: 3; }
+.ring-fill { stroke: var(--c); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 0 252; transform: rotate(-90deg); transform-origin: 50% 50%; }
+.ring-dot { fill: var(--c) !important; }
+#reticle.fast { --c: var(--err); }
+#reticle.charging { --c: var(--charge); transform: translate(-50%, -50%) scale(1.08); }
+#reticle.scanned { --c: var(--scanned); }
+#reticle.found { --c: var(--found); transform: translate(-50%, -50%) scale(1.25); }
+
+.edge { position: absolute; top: 50%; transform: translateY(-50%); font-size: 64px; line-height: 1; color: var(--idle); text-shadow: 0 2px 8px rgba(0,0,0,.6); animation: nudge 1s ease-in-out infinite; }
+#edgeLeft { left: 14px; --dir: -1; }
+#edgeRight { right: 14px; --dir: 1; }
+@keyframes nudge { 50% { transform: translate(calc(var(--dir) * 8px), -50%); } }
+
+#hint { position: absolute; left: 50%; top: calc(50% + 70px); transform: translateX(-50%); max-width: calc(100vw - 32px); text-align: center; font-size: 15px; padding: 8px 14px; }
+
+#success .check { width: 72px; height: 72px; margin: 0 auto 16px; border-radius: 50%; display: grid; place-items: center; font-size: 38px; background: var(--found); box-shadow: 0 0 30px var(--found); animation: pop .5s cubic-bezier(.2,1.6,.4,1); }
+@keyframes pop { from { transform: scale(.3); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .edge, #success .check { animation: none; }
+}
+
+/* Loading state (until SLAM delivers its first tracked pose) */
+#hint.loading { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
+#hint.loading::before { content: ''; width: 16px; height: 16px; flex: none; border-radius: 50%; border: 2.5px solid rgba(255,255,255,.25); border-top-color: var(--fg); animation: spin .8s linear infinite; }
+#reticle.waiting { opacity: .35; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { #hint.loading::before { animation-duration: 2s; } }
+
+/* Start screen: just the button */
+#intro { background: #0b0d12; }
+button.big { font-size: 18px; padding: 16px 32px; min-height: 56px; border-radius: 16px; }
+
+/* Loading screen: steps + loader, over the camera feed as it starts */
+#loading { position: fixed; inset: 0; z-index: 15; display: grid; place-items: center; padding: 24px; background: rgba(11,13,18,.88); backdrop-filter: blur(6px); }
+.loader { display: inline-flex; align-items: center; gap: 12px; color: var(--muted); font-size: 15px; }
+.spinner { width: 22px; height: 22px; flex: none; border-radius: 50%; border: 3px solid rgba(255,255,255,.2); border-top-color: var(--scanned); animation: spin .8s linear infinite; }
+
+/* While onboarding, the AR page's own HUD stays out of the way */
+body.onboarding .hud, body.onboarding #arrowHud, body.onboarding #nav, body.onboarding #toast { display: none !important; }
+#success { pointer-events: none; }
+#progressBar.step { background: #a371f7; }
