@@ -1,109 +1,47 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
-  <title>AR Indoor Map</title>
-  <link rel="stylesheet" href="/src/style.css" />
-  <link rel="stylesheet" href="/src/onboarding.css" />
-  <!-- Self-hosted 8th Wall engine (copied from @8thwall/engine-binary on npm install) -->
-  <script src="/external/xr/xr.js" async crossorigin="anonymous" data-preload-chunks="slam"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>AR Indoor Map — tests</title>
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      margin: 0; min-height: 100dvh; display: grid; place-items: center;
+      background: #0b0d12; color: #e6edf3; font: 16px/1.4 system-ui, sans-serif;
+      padding: env(safe-area-inset-top) 20px env(safe-area-inset-bottom);
+      box-sizing: border-box;
+    }
+    main { width: 100%; max-width: 420px; }
+    h1 { font-size: 24px; margin: 0 0 24px; }
+    a.card {
+      display: block; text-decoration: none; color: inherit;
+      background: #161b22; border: 1px solid #30363d; border-radius: 14px;
+      padding: 18px 20px; margin-bottom: 12px;
+    }
+    a.card:active { background: #1f2630; }
+    a.card strong { display: block; font-size: 18px; margin-bottom: 4px; }
+    a.card span { color: #8b949e; font-size: 14px; }
+    .small { margin-top: 24px; font-size: 14px; }
+    .small a { color: #8b949e; }
+  </style>
 </head>
 <body>
-  <div id="start">
-    <div>
-      <h1>AR Indoor Map</h1>
-      <p>Point your phone at the room and hold still for a second. Your position is found with Immersal VPS, then tracked with 8th Wall SLAM.</p>
-      <button id="startBtn" class="primary">Start AR</button>
-      <p style="margin-top:16px"><a href="/?scan=1" style="color:var(--muted)">Guided scan (onboarding) →</a></p>
-      <p id="startErr" style="color:var(--err);margin-top:16px"></p>
-    </div>
-  </div>
-
-  <!-- Scan onboarding (?scan=1): see src/onboarding.js -->
-  <div id="intro" class="hidden">
-    <div class="intro-card">
-      <h1>Trouvons où vous êtes</h1>
-      <button id="scanStartBtn" class="primary big">Commencer l'AR</button>
-    </div>
-  </div>
-
-  <div id="loading" class="hidden">
-    <div class="intro-card">
-      <h1>Trouvons où vous êtes</h1>
-      <ol>
-        <li>Des <b>points</b> apparaissent autour de vous.</li>
-        <li>Faites un pas vers les <b>points violets</b>.</li>
-        <li>Visez un point avec le cercle et <b>gardez le téléphone immobile</b> : il change de couleur.</li>
-        <li>Tournez-vous lentement jusqu'à ce que <b>tout devienne vert</b>.</li>
-      </ol>
-      <div class="loader" role="status"><span class="spinner" aria-hidden="true"></span><span id="loadingText">Chargement en cours…</span></div>
-    </div>
-  </div>
-
-  <canvas id="camerafeed"></canvas>
-
-  <div id="scanHud" class="hidden">
-    <div class="progress">
-      <div class="progress-label"><span>Scan des environs</span><span id="progressCount">0 / 0</span></div>
-      <div class="progress-track"><div id="progressBar"></div></div>
-    </div>
-    <div id="reticle" class="aim" aria-hidden="true">
-      <svg viewBox="0 0 100 100">
-        <circle class="ring-bg" cx="50" cy="50" r="40" />
-        <circle id="ringFill" class="ring-fill" cx="50" cy="50" r="40" />
-        <circle class="ring-dot" cx="50" cy="50" r="4" />
-      </svg>
-    </div>
-    <div id="edgeLeft" class="edge hidden" aria-hidden="true">‹</div>
-    <div id="edgeRight" class="edge hidden" aria-hidden="true">›</div>
-    <div id="hint" class="pill loading">Chargement en cours, veuillez patienter…</div>
-  </div>
-
-  <div id="success" class="hidden">
-    <div class="intro-card">
-      <div class="check">✓</div>
-      <h1>Position trouvée</h1>
-      <p id="successText">Vous êtes localisé.</p>
-    </div>
-  </div>
-
-  <div class="hud top">
-    <span class="pill" id="trackPill"><span class="dot"></span>SLAM: starting</span>
-    <span class="pill" id="locPill"><span class="dot"></span>Not localized</span>
-  </div>
-
-  <div id="arrowHud" class="hidden" aria-hidden="true">
-    <svg viewBox="0 0 100 100" width="100%" height="100%">
-      <path d="M50 6 L88 52 L64 52 L64 94 L36 94 L36 52 L12 52 Z"
-            fill="#1f6feb" stroke="#fff" stroke-width="4" stroke-linejoin="round" />
-    </svg>
-  </div>
-  <div class="pill hidden" id="nav"></div>
-  <div class="pill hidden" id="toast"></div>
-  <div id="debug"></div>
-
-  <div id="planModal" class="hidden">
-    <div class="plan-card">
-      <div class="plan-head">
-        <strong>Plan</strong>
-        <span class="plan-hint">Vous regardez vers le haut</span>
-        <button id="planClose" aria-label="Fermer">✕</button>
-      </div>
-      <canvas id="planCanvas"></canvas>
-    </div>
-  </div>
-
-  <div class="hud bottom">
-    <button id="locBtn" class="primary">Localize</button>
-    <button id="autoBtn" class="on">Auto</button>
-    <select id="poiSelect"><option value="">Go to…</option></select>
-    <button id="planBtn">Plan</button>
-    <button id="cloudBtn">Points</button>
-    <button id="debugBtn">Debug</button>
-  </div>
-
-  <div class="credit">Powered by 8th Wall Engine © Niantic Spatial · Immersal VPS</div>
-  <script type="module" src="/src/ar.js"></script>
+  <main>
+    <h1>AR Indoor Map</h1>
+    <a class="card" href="/onboarding/">
+      <strong>Onboarding</strong>
+      <span>Maquette : images sur la caméra. Touchez pour avancer, double-touchez pour revenir.</span>
+    </a>
+    <a class="card" href="/directions/">
+      <strong>Directions</strong>
+      <span>Maquette : images sur la caméra. Touchez pour avancer, double-touchez pour revenir.</span>
+    </a>
+    <a class="card" href="/scan.html">
+      <strong>Scan</strong>
+      <span>Scan guidé en AR réelle (8th Wall + Immersal).</span>
+    </a>
+    <p class="small"><a href="/ar.html">Page AR complète →</a></p>
+  </main>
 </body>
 </html>

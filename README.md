@@ -26,8 +26,8 @@ npm run maps         # list the maps on your Immersal account
    - Pick the map. Its sparse point cloud shows in cyan.
    - *Optional:* drop your Gaussian splat (`.ply`, `.spz`, `.splat`) into `data/splats/`, select it, then align it to the point cloud with the gizmo (W/E/R keys, plus **Flip X** if it is upside down). Click **Save alignment**.
    - **Shift + click** to add POIs. Rename them, recolor them, move them with the gizmo, then click **Save POIs**. They are stored in `data/pois.json`, in map coordinates.
-3. **Onboarding (optional).** `https://<mac-LAN-IP>:5173/scan.html` (or `/?scan=1`) opens the AR page with a guided scan on top. A ring of dots is anchored around the user. Holding a dot in the reticle while keeping still turns it grey → amber → cyan and sends that frame to Immersal. It runs while metric SLAM is still initializing (~10 s), so the wait is spent scanning. Once there is a fix and tracking is ready, the dots turn green and the map with its POIs takes over in the same session. `?dots=N` changes the number of dots. Start-up timings are printed in the server log as `[client] onboarding …`.
-4. **Test on the phone** (same Wi-Fi). Open `https://<mac-LAN-IP>:5173/`; Vite prints the IP as `Network:`. Accept the self-signed certificate warning, then tap **Start AR**.
+3. **Onboarding (optional).** `https://<mac-LAN-IP>:5173/scan.html` (or `/ar.html?scan=1`) opens the AR page with a guided scan on top. A ring of dots is anchored around the user. Holding a dot in the reticle while keeping still turns it grey → amber → cyan and sends that frame to Immersal. It runs while metric SLAM is still initializing (~10 s), so the wait is spent scanning. Once there is a fix and tracking is ready, the dots turn green and the map with its POIs takes over in the same session. `?dots=N` changes the number of dots. Start-up timings are printed in the server log as `[client] onboarding …`.
+4. **Test on the phone** (same Wi-Fi). Open `https://<mac-LAN-IP>:5173/ar.html`; Vite prints the IP as `Network:`. Accept the self-signed certificate warning, then tap **Start AR**.
    - Hold the phone still facing a textured area. Auto-localization runs every 0.8 s until the first fix, then every 2–5 s to correct SLAM drift.
    - **Points** overlays the Immersal point cloud, the quickest way to see whether alignment is right.
    - **Go to…** shows an arrow and the distance to a POI.
@@ -55,8 +55,11 @@ npm run maps         # list the maps on your Immersal account
 ```
 server/index.mjs       Express API: maps, sparse.ply proxy, localize, POIs, config, splats
 server/immersal.mjs    Immersal REST client (list, metadataget, sparse, binary /localize)
-client/index.html      AR page   → client/src/ar.js
-client/scan.html       Redirects to /?scan=1: AR page with the scan onboarding (client/src/onboarding.js)
+client/index.html      Home: links to Onboarding, Directions, Scan
+client/ar.html         AR page   → client/src/ar.js
+client/onboarding/     PNG mock-up flow over the camera (images/*.png)
+client/directions/     PNG mock-up flow over the camera (images/*.png) — both use client/src/png-flow.js
+client/scan.html       Redirects to /ar.html?scan=1: AR page with the scan onboarding (client/src/onboarding.js)
 client/src/xr-shared.js  8th Wall pipeline helpers + VPS call shared by both pages
 client/editor.html     Editor    → client/src/editor.js (three.js + Spark splat renderer)
 data/                  pois.json, config.json (splat alignment per map), splats/

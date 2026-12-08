@@ -16,7 +16,14 @@ export default defineConfig({
     outDir: '../dist',
     emptyOutDir: true,
     rollupOptions: {
-      input: {ar: resolve('client/index.html'), editor: resolve('client/editor.html'), scan: resolve('client/scan.html'), test: resolve('client/test/index.html')},
+      input: {
+        home: resolve('client/index.html'),
+        ar: resolve('client/ar.html'),
+        editor: resolve('client/editor.html'),
+        scan: resolve('client/scan.html'),
+        onboarding: resolve('client/onboarding/index.html'),
+        directions: resolve('client/directions/index.html'),
+      },
     },
   },
 })

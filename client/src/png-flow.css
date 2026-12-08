@@ -1,0 +1,18 @@
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+body {
+  touch-action: none;            /* no double-tap zoom / scroll */
+  -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#cam, #overlay { position: fixed; inset: 0; width: 100%; height: 100%; }
+#cam { object-fit: cover; }
+#overlay { object-fit: contain; pointer-events: none; }
+#counter, #msg, #home {
+  position: fixed; font: 14px/1.3 system-ui, sans-serif; color: #fff;
+  background: rgba(0,0,0,.5); padding: 6px 12px; border-radius: 999px;
+}
+#counter { bottom: calc(16px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); pointer-events: none; }
+#msg { top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; border-radius: 12px; max-width: 80vw; pointer-events: none; }
+#msg:empty { display: none; }
+#home { top: calc(12px + env(safe-area-inset-top)); left: 12px; text-decoration: none; z-index: 10; }
