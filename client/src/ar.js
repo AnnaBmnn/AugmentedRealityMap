@@ -113,8 +113,7 @@ function startRoute(def) {
     .map((ref) => state.pois.find((p) => (p.id === ref || p.name === ref) && (!def.mapId || p.mapId === def.mapId)))
     .filter((p) => p?._marker)
   if (!steps.length) return
-  // Guide mode: the first step is where the user starts (e.g. the classroom).
-  state.route = {name: def.name, steps, index: guide && steps.length > 1 ? 1 : 0}
+  state.route = {name: def.name, steps, index: 0}
   setTarget(steps[state.route.index])
   if (!guide) toast(`Parcours « ${def.name} »`)
 }

@@ -4,11 +4,14 @@ body.guide, body.guide button, body.guide select {
   font-family: 'Atkinson Hyperlegible', system-ui, sans-serif;
 }
 body.guide .hud, body.guide #arrowHud, body.guide #nav { display: none !important; }
-body.guide.onboarding #guide { display: none; }
+/* During the scan only the black top bar stays (no pill, buttons or card). */
+body.guide.onboarding #guide .g-pill,
+body.guide.onboarding #guide .g-actions,
+body.guide.onboarding #guide .g-card { display: none; }
 
 #guide { --blue: #5ec8f8; --green: #4caf50; --red: #ee5a52; --card: #f2f2f2; --ink: #000; }
 #guide .g-bar {
-  position: fixed; top: 0; left: 0; right: 0; z-index: 8;
+  position: fixed; top: 0; left: 0; right: 0; z-index: 25; /* above the scan screens */
   padding: calc(env(safe-area-inset-top) + 10px) 16px 10px;
   background: #000; color: #fff;
 }
@@ -72,3 +75,46 @@ body.guide #toast {
   font-size: 16px; font-weight: 700; padding: 12px 20px;
 }
 body.guide .credit { bottom: 186px; color: rgba(255,255,255,.7); text-shadow: 0 1px 2px #000; }
+
+/* ---- Scan flow (onboarding) in the same style ---------------------------- */
+body.guide { --bar-h: calc(env(safe-area-inset-top) + 52px); }
+
+/* Full screens: light card under the black bar */
+body.guide #intro, body.guide #loading, body.guide #success {
+  top: var(--bar-h); background: #f2f2f2; color: #000; backdrop-filter: none;
+}
+body.guide #success { background: rgba(242,242,242,.94); }
+body.guide .intro-card { width: 100%; max-width: 400px; text-align: left; }
+body.guide .intro-card h1 { font-size: 30px; font-weight: 700; line-height: 1.15; margin-bottom: 20px; }
+body.guide .intro-card ol { color: #000; font-size: 18px; padding-left: 26px; }
+body.guide .intro-card li { margin-bottom: 14px; }
+body.guide .intro-card li b { color: #000; font-weight: 700; }
+body.guide .intro-card p { color: #333; font-size: 18px; }
+body.guide #success .intro-card { text-align: center; }
+body.guide #success .check { background: #4caf50; box-shadow: none; color: #000; font-weight: 700; }
+body.guide .loader { color: #333; font-size: 17px; }
+body.guide .spinner { border-color: rgba(0,0,0,.15); border-top-color: #000; }
+
+/* Buttons: the blue pill */
+body.guide button.primary {
+  background: #5ec8f8; border: 0; color: #000; font-weight: 700;
+  border-radius: 999px; box-shadow: 0 4px 14px rgba(0,0,0,.15);
+}
+body.guide button.big { font-size: 20px; min-height: 60px; }
+
+/* Scan HUD: progress in the blue pill, hint in a black pill */
+body.guide .progress {
+  top: calc(var(--bar-h) + 12px); background: #5ec8f8; color: #000;
+  border-radius: 999px; padding: 12px 24px; backdrop-filter: none;
+  box-shadow: 0 4px 14px rgba(0,0,0,.18);
+}
+body.guide .progress-label { font-size: 16px; font-weight: 700; }
+body.guide .progress-label span:last-child { color: #000; }
+body.guide .progress-track { background: rgba(0,0,0,.18); }
+body.guide #progressBar { background: #000; }
+body.guide #progressBar.found { background: #4caf50; }
+body.guide #hint {
+  background: #000; color: #fff; font-size: 17px; font-weight: 700;
+  padding: 12px 20px; border-radius: 999px; backdrop-filter: none;
+}
+body.guide #hint.loading::before { border-color: rgba(255,255,255,.3); border-top-color: #fff; }
