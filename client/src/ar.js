@@ -16,6 +16,7 @@ import {api} from './api.js'
 import {loadPointCloud, makePoiMarker} from './scene-helpers.js'
 import {bootXr, createFrameTracker, fullWindowCanvas, installErrorHandlers, localizeFrame, showError} from './xr-shared.js'
 import {createOnboarding} from './onboarding.js'
+import {createGuide} from './guide.js'
 
 const params = new URLSearchParams(location.search)
 const CFG = {
@@ -30,6 +31,9 @@ const CFG = {
 }
 
 const $ = (id) => document.getElementById(id)
+// Wayfinding UI from the UQAM mock-ups (?ui=guide): replaces the debug HUD.
+const guide = params.get('ui') === 'guide' ? createGuide() : null
+addEventListener('guide-toast', (e) => toast(e.detail))
 const ONE = new THREE.Vector3(1, 1, 1)
 const CV_TO_CAM = new THREE.Matrix4().makeRotationX(Math.PI)
 
@@ -109,9 +113,10 @@ function startRoute(def) {
     .map((ref) => state.pois.find((p) => (p.id === ref || p.name === ref) && (!def.mapId || p.mapId === def.mapId)))
     .filter((p) => p?._marker)
   if (!steps.length) return
-  state.route = {name: def.name, steps, index: 0}
-  setTarget(steps[0])
-  toast(`Parcours « ${def.name} »`)
+  // Guide mode: the first step is where the user starts (e.g. the classroom).
+  state.route = {name: def.name, steps, index: guide && steps.length > 1 ? 1 : 0}
+  setTarget(steps[state.route.index])
+  if (!guide) toast(`Parcours « ${def.name} »`)
 }
 
 function setTarget(poi) {
@@ -125,6 +130,8 @@ function onArrived(poi) {
   navigator.vibrate?.(200)
   if (!r || r.steps[r.index] !== poi) {
     toast(`Arrivé à ${poi.name} ✓`)
+    guide?.say(`Vous êtes arrivé : ${poi.name}`)
+    state.arrivedAt = poi
     setTarget(null)
     return
   }
@@ -132,9 +139,12 @@ function onArrived(poi) {
   const next = r.steps[r.index]
   if (next) {
     toast(`${poi.name} atteint ✓ — direction ${next.name}`)
+    guide?.say(`${poi.name} atteint. Direction ${next.name}.`)
     setTarget(next)
   } else {
     toast(`Parcours « ${r.name} » terminé ✓`)
+    guide?.say(`Vous êtes arrivé : ${poi.name}`)
+    state.arrivedAt = poi
     state.route = null
     setTarget(null)
   }
@@ -496,9 +506,12 @@ function updateNav() {
   if (!poi) {
     hud.classList.add('hidden')
     nav.classList.add('hidden')
+    guide?.update(state.arrivedAt ? {state: 'arrived', destination: state.arrivedAt.name} : null)
     return
   }
+  const destination = (state.route ? state.route.steps.at(-1) : poi).name
   if (!state.maps.get(poi._mapId)?.fixed) {
+    guide?.update({state: 'locating', destination})
     hud.classList.add('hidden')
     nav.textContent = `Localisation… pointez la caméra autour de vous (cible : ${poi.name})`
     nav.classList.remove('hidden')
@@ -521,7 +534,26 @@ function updateNav() {
     ? ` (${state.route.index + 1}/${state.route.steps.length})` : ''
   nav.textContent = `→ ${poi.name}${step} · ${dist.toFixed(1)} m`
   nav.classList.remove('hidden')
+  if (guide) {
+    // Remaining distance: to the next waypoint, then along the route's later waypoints.
+    let remaining = dist
+    const later = state.route ? state.route.steps.slice(state.route.index) : []
+    for (let i = 1; i < later.length; i++) remaining += horizDist(later[i - 1], later[i])
+    if (state.guideTarget !== poi) {
+      state.guideTarget = poi
+      guide.say(`Direction ${poi.name}, ${Math.round(dist)} mètres.`)
+    }
+    guide.update({state: 'go', destination, dist, remaining, angle: arrowAngle})
+  }
   if (dist < CFG.arriveRadius) onArrived(poi)
+}
+
+const pA = new THREE.Vector3()
+const pB = new THREE.Vector3()
+function horizDist(a, b) {
+  a._marker.getWorldPosition(pA)
+  b._marker.getWorldPosition(pB)
+  return Math.hypot(pA.x - pB.x, pA.z - pB.z)
 }
 
 // ---------------------------------------------------------------------------

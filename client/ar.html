@@ -6,6 +6,10 @@
   <title>AR Indoor Map</title>
   <link rel="stylesheet" href="/src/style.css" />
   <link rel="stylesheet" href="/src/onboarding.css" />
+  <link rel="stylesheet" href="/src/guide.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" />
   <!-- Self-hosted 8th Wall engine (copied from @8thwall/engine-binary on npm install) -->
   <script src="/external/xr/xr.js" async crossorigin="anonymous" data-preload-chunks="slam"></script>
 </head>
@@ -101,6 +105,49 @@
     <button id="planBtn">Plan</button>
     <button id="cloudBtn">Points</button>
     <button id="debugBtn">Debug</button>
+  </div>
+
+  <!-- Wayfinding UI (?ui=guide): see src/guide.js -->
+  <div id="guide" class="hidden">
+    <div class="g-bar">
+      <a class="g-close" href="/">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        Fermer
+      </a>
+    </div>
+    <div id="gPill" class="g-pill wait" role="status" aria-live="polite">
+      <div>
+        <svg class="g-steps" viewBox="0 0 34 34" aria-hidden="true"><path d="M2 30h8v-8h8v-8h8V6h6" fill="none" stroke="#000" stroke-width="5" stroke-linejoin="miter"/></svg>
+        <span id="gDist" class="g-dist">Localisation…</span>
+      </div>
+      <span class="g-sep"></span>
+      <div>
+        <svg id="gArrow" class="g-arrow" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 4L8 20h9v20h10V20h9z" fill="#000"/></svg>
+      </div>
+    </div>
+    <div class="g-actions">
+      <button id="gSound" class="g-round g-sound" aria-label="Couper le guidage vocal">
+        <svg class="on" viewBox="0 0 28 28" aria-hidden="true"><path d="M4 10h5l7-6v20l-7-6H4z" fill="#000"/><path d="M19.5 9.5a6 6 0 010 9M22.5 6.5a10 10 0 010 15" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <svg class="off" viewBox="0 0 28 28" aria-hidden="true"><path d="M4 10h5l7-6v20l-7-6H4z" fill="#000"/><path d="M19 10l7 8M26 10l-7 8" stroke="#000" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+      <div>
+        <button id="gAdd" class="g-round g-add" aria-label="Ajouter un repère">
+          <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M12 3a8 8 0 00-8 8c0 6 8 14 8 14s8-8 8-14a8 8 0 00-8-8z" fill="#000"/><circle cx="12" cy="11" r="3" fill="#4caf50"/><path d="M22 2v8M18 6h8" stroke="#000" stroke-width="2.4" stroke-linecap="round"/></svg>
+        </button>
+        <button id="gReport" class="g-round g-report" aria-label="Signaler un obstacle">
+          <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M12 4L1.5 23h21z" fill="none" stroke="#000" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 10v6" stroke="#000" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="19.5" r="1.4"/><path d="M23 2v7M19.5 5.5h7" stroke="#000" stroke-width="2.4" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="g-card">
+      <div class="g-label">Destination</div>
+      <div id="gDest" class="g-dest">—</div>
+      <div class="g-stats">
+        <div><b id="gRemaining">—</b><span>Distance restante</span></div>
+        <span class="g-sep"></span>
+        <div><b id="gTime">—</b><span>Temps estimé</span></div>
+      </div>
+    </div>
   </div>
 
   <div class="credit">Powered by 8th Wall Engine © Niantic Spatial · Immersal VPS</div>
