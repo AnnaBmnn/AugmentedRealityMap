@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <script>document.documentElement.style.setProperty('--ts', localStorage.getItem('text-scale') || 1) // text size, see src/text-size.js</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Réglages — AR Indoor Map</title>
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      margin: 0; min-height: 100dvh; background: #0b0d12; color: #e6edf3;
+      font: calc(16px * var(--ts, 1))/1.4 system-ui, sans-serif;
+      padding: calc(env(safe-area-inset-top) + 20px) 20px env(safe-area-inset-bottom);
+      box-sizing: border-box;
+    }
+    main { max-width: 420px; margin: 0 auto; }
+    .back { display: inline-block; color: #8b949e; text-decoration: none; padding: 8px 0; margin-bottom: 8px; }
+    h1 { font-size: calc(24px * var(--ts, 1)); margin: 0 0 24px; }
+    section { background: #161b22; border: 1px solid #30363d; border-radius: 14px; padding: 18px 20px; }
+    h2 { font-size: calc(18px * var(--ts, 1)); margin: 0 0 16px; }
+    .stepper { display: flex; align-items: center; gap: 12px; }
+    .stepper button {
+      flex: none; width: 64px; height: 56px; border-radius: 12px; border: 1px solid #30363d;
+      background: #1f2630; color: inherit; font: 700 20px/1 system-ui, sans-serif; cursor: pointer;
+    }
+    .stepper button:last-child { font-size: 28px; }
+    .stepper button:active:not(:disabled) { background: #2b3440; }
+    .stepper button:disabled { opacity: .35; cursor: default; }
+    .stepper button:focus-visible { outline: 3px solid #5ec8f8; outline-offset: 2px; }
+    #value { flex: 1; text-align: center; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .preview { margin: 18px 0 0; padding-top: 16px; border-top: 1px solid #30363d; color: #c9d1d9; }
+    #reset { margin-top: 16px; background: none; border: 0; padding: 8px 0; color: #8b949e; font: inherit; text-decoration: underline; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="/"><span aria-hidden="true">←</span> Accueil</a>
+    <h1>Réglages</h1>
+    <section aria-labelledby="sizeTitle">
+      <h2 id="sizeTitle">Taille du texte</h2>
+      <div class="stepper">
+        <button id="smaller" type="button" aria-label="Réduire la taille du texte">A−</button>
+        <output id="value" aria-live="polite">100 %</output>
+        <button id="larger" type="button" aria-label="Agrandir la taille du texte">A+</button>
+      </div>
+      <p class="preview">Aperçu : Direction Bibliothèque, 12 mètres, tout droit.</p>
+      <button id="reset" type="button">Revenir à la taille par défaut</button>
+    </section>
+  </main>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

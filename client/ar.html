@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8" />
+  <script>document.documentElement.style.setProperty('--ts', localStorage.getItem('text-scale') || 1) // text size, see src/text-size.js</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
   <title>AR Indoor Map</title>
   <link rel="stylesheet" href="/src/style.css" />
@@ -132,14 +133,6 @@
         <svg class="on" viewBox="0 0 28 28" aria-hidden="true"><path d="M4 10h5l7-6v20l-7-6H4z" fill="#000"/><path d="M19.5 9.5a6 6 0 010 9M22.5 6.5a10 10 0 010 15" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round"/></svg>
         <svg class="off" viewBox="0 0 28 28" aria-hidden="true"><path d="M4 10h5l7-6v20l-7-6H4z" fill="#000"/><path d="M19 10l7 8M26 10l-7 8" stroke="#000" stroke-width="2.2" stroke-linecap="round"/></svg>
       </button>
-      <div>
-        <button id="gAdd" class="g-round g-add" aria-label="Ajouter un repère">
-          <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M12 3a8 8 0 00-8 8c0 6 8 14 8 14s8-8 8-14a8 8 0 00-8-8z" fill="#000"/><circle cx="12" cy="11" r="3" fill="#4caf50"/><path d="M22 2v8M18 6h8" stroke="#000" stroke-width="2.4" stroke-linecap="round"/></svg>
-        </button>
-        <button id="gReport" class="g-round g-report" aria-label="Signaler un obstacle">
-          <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M12 4L1.5 23h21z" fill="none" stroke="#000" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 10v6" stroke="#000" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="19.5" r="1.4"/><path d="M23 2v7M19.5 5.5h7" stroke="#000" stroke-width="2.4" stroke-linecap="round"/></svg>
-        </button>
-      </div>
     </div>
     <div class="g-card">
       <div class="g-label">Destination</div>

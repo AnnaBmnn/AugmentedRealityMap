@@ -30,10 +30,6 @@ export function createGuide() {
     if (window.speechSynthesis) speechSynthesis.speak(new SpeechSynthesisUtterance(''))
   }, {once: true})
 
-  const soon = (what) => () => window.dispatchEvent(new CustomEvent('guide-toast', {detail: `${what} : bientôt disponible`}))
-  $('gAdd').onclick = soon('Ajouter un repère')
-  $('gReport').onclick = soon('Signaler un obstacle')
-
   const last = {}
 
   // Spoken guidance uses the browser's voice. Muted (e.g. by a VoiceOver user who

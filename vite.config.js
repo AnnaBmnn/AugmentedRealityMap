@@ -24,6 +24,7 @@ export default defineConfig({
         onboarding: resolve('client/onboarding/index.html'),
         directions: resolve('client/directions/index.html'),
         search: resolve('client/search/index.html'),
+        settings: resolve('client/settings/index.html'),
       },
     },
   },

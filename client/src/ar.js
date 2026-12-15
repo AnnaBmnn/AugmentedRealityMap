@@ -34,7 +34,6 @@ const CFG = {
 const $ = (id) => document.getElementById(id)
 // Wayfinding UI from the UQAM mock-ups (?ui=guide): replaces the debug HUD.
 const guide = params.get('ui') === 'guide' ? createGuide() : null
-addEventListener('guide-toast', (e) => toast(e.detail))
 const ONE = new THREE.Vector3(1, 1, 1)
 const CV_TO_CAM = new THREE.Matrix4().makeRotationX(Math.PI)
 

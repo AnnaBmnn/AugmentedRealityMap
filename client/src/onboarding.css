@@ -4,19 +4,19 @@
 #intro, #success { position: fixed; inset: 0; z-index: 21; display: grid; place-items: center; padding: 24px; background: #0b0d12; }
 #success { background: rgba(11,13,18,.72); backdrop-filter: blur(6px); }
 .intro-card { max-width: 380px; text-align: center; }
-.intro-card h1 { margin: 0 0 24px; font-size: 24px; }
+.intro-card h1 { margin: 0 0 24px; font-size: calc(24px * var(--ts, 1)); }
 .intro-card ol { text-align: left; color: var(--muted); padding-left: 22px; margin: 0 0 24px; }
 .intro-card li { margin-bottom: 8px; }
 .intro-card li b { color: var(--fg); font-weight: 600; }
 .intro-card p { color: var(--muted); margin: 0 0 20px; }
-.intro-card .small { margin-top: 16px; font-size: 13px; }
+.intro-card .small { margin-top: 16px; font-size: calc(13px * var(--ts, 1)); }
 .intro-card a { color: var(--muted); }
 .intro-card button { width: 100%; }
 
 /* Scan HUD */
 #scanHud { position: fixed; inset: 0; z-index: 5; pointer-events: none; }
 .progress { position: absolute; left: 16px; right: 16px; top: calc(env(safe-area-inset-top) + 12px); background: var(--bg); border-radius: 14px; padding: 10px 14px; backdrop-filter: blur(8px); }
-.progress-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+.progress-label { display: flex; justify-content: space-between; font-size: calc(13px * var(--ts, 1)); margin-bottom: 6px; }
 .progress-label span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; }
 .progress-track { height: 6px; border-radius: 3px; background: rgba(255,255,255,.12); overflow: hidden; }
 #progressBar { height: 100%; width: 0; background: var(--scanned); border-radius: 3px; transition: width .35s ease, background .35s; }
@@ -38,7 +38,7 @@
 #edgeRight { right: 14px; --dir: 1; }
 @keyframes nudge { 50% { transform: translate(calc(var(--dir) * 8px), -50%); } }
 
-#hint { position: absolute; left: 50%; top: calc(50% + 70px); transform: translateX(-50%); max-width: calc(100vw - 32px); text-align: center; font-size: 15px; padding: 8px 14px; }
+#hint { position: absolute; left: 50%; top: calc(50% + 70px); transform: translateX(-50%); max-width: calc(100vw - 32px); text-align: center; font-size: calc(15px * var(--ts, 1)); padding: 8px 14px; }
 
 #success .check { width: 72px; height: 72px; margin: 0 auto 16px; border-radius: 50%; display: grid; place-items: center; font-size: 38px; background: var(--found); box-shadow: 0 0 30px var(--found); animation: pop .5s cubic-bezier(.2,1.6,.4,1); }
 @keyframes pop { from { transform: scale(.3); opacity: 0; } }
@@ -48,7 +48,7 @@
 }
 
 /* Loading state (until SLAM delivers its first tracked pose) */
-#hint.loading { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
+#hint.loading { display: inline-flex; align-items: center; gap: 10px; width: max-content; }
 #hint.loading::before { content: ''; width: 16px; height: 16px; flex: none; border-radius: 50%; border: 2.5px solid rgba(255,255,255,.25); border-top-color: var(--fg); animation: spin .8s linear infinite; }
 #reticle.waiting { opacity: .35; }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -56,11 +56,11 @@
 
 /* Start screen: just the button */
 #intro { background: #0b0d12; }
-button.big { font-size: 18px; padding: 16px 32px; min-height: 56px; border-radius: 16px; }
+button.big { font-size: calc(18px * var(--ts, 1)); padding: 16px 32px; min-height: 56px; border-radius: 16px; }
 
 /* Loading screen: steps + loader, over the camera feed as it starts */
 #loading { position: fixed; inset: 0; z-index: 15; display: grid; place-items: center; padding: 24px; background: rgba(11,13,18,.88); backdrop-filter: blur(6px); }
-.loader { display: inline-flex; align-items: center; gap: 12px; color: var(--muted); font-size: 15px; }
+.loader { display: inline-flex; align-items: center; gap: 12px; color: var(--muted); font-size: calc(15px * var(--ts, 1)); }
 .spinner { width: 22px; height: 22px; flex: none; border-radius: 50%; border: 3px solid rgba(255,255,255,.2); border-top-color: var(--scanned); animation: spin .8s linear infinite; }
 
 /* While onboarding, the AR page's own HUD stays out of the way */
