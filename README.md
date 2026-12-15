@@ -61,7 +61,9 @@ npm run maps         # list the maps on your Immersal account
 ```
 server/index.mjs       Express API: maps, sparse.ply proxy, localize, POIs, config, splats
 server/immersal.mjs    Immersal REST client (list, metadataget, sparse, binary /localize)
-client/index.html      Home: links to Onboarding, Directions, Scan
+client/index.html      Home: redirects to the full route (/ar.html?scan=1&ui=guide&route=Classe → Ascenseur)
+client/tests.html      Test pages: mock-ups, scan, full AR page
+client/settings/       Settings: text size (client/src/text-size.js), linked from the route's top bar
 client/ar.html         AR page   → client/src/ar.js
 client/onboarding/     PNG mock-up flow over the camera (images/*.png)
 client/directions/     PNG mock-up flow over the camera (images/*.png)

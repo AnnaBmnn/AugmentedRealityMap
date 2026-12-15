@@ -13,7 +13,7 @@ import {announce} from './a11y.js'
 export function startPngFlow(images, {alts = []} = {}) {
   document.body.insertAdjacentHTML('beforeend', `
     <video id="cam" autoplay muted playsinline aria-hidden="true"></video>
-    <a id="home" href="/" aria-label="Accueil">✕</a>
+    <a id="home" href="/tests.html" aria-label="Retour aux pages de test">✕</a>
     <img id="overlay" alt="" />
     <div id="counter" aria-hidden="true"></div>
     <div id="srNav">

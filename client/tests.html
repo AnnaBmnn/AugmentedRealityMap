@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <script>document.documentElement.style.setProperty('--ts', localStorage.getItem('text-scale') || 1) // text size, see src/text-size.js</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>AR Indoor Map — pages de test</title>
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      margin: 0; min-height: 100dvh; display: grid; place-items: center;
+      background: #0b0d12; color: #e6edf3; font: calc(16px * var(--ts, 1))/1.4 system-ui, sans-serif;
+      padding: env(safe-area-inset-top) 20px env(safe-area-inset-bottom);
+      box-sizing: border-box;
+    }
+    main { width: 100%; max-width: 420px; }
+    h1 { font-size: calc(24px * var(--ts, 1)); margin: 0 0 24px; }
+    a.card {
+      display: block; text-decoration: none; color: inherit;
+      background: #161b22; border: 1px solid #30363d; border-radius: 14px;
+      padding: 18px 20px; margin-bottom: 12px;
+    }
+    a.card:active { background: #1f2630; }
+    a.card strong { display: block; font-size: calc(18px * var(--ts, 1)); margin-bottom: 4px; }
+    a.card span { color: #8b949e; font-size: calc(14px * var(--ts, 1)); }
+    .small { margin-top: 24px; font-size: calc(14px * var(--ts, 1)); }
+    .small a { color: #8b949e; }
+    .sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Pages de test</h1>
+    <a class="card" href="/onboarding/">
+      <strong>Onboarding</strong>
+      <span>Maquette : images sur la caméra. Touchez pour avancer, double-touchez pour revenir.<span class="sr-only"> Avec VoiceOver : boutons Écran suivant et Écran précédent.</span></span>
+    </a>
+    <a class="card" href="/directions/">
+      <strong>Directions</strong>
+      <span>Maquette : images sur la caméra. Touchez pour avancer, double-touchez pour revenir.<span class="sr-only"> Avec VoiceOver : boutons Écran suivant et Écran précédent.</span></span>
+    </a>
+    <a class="card" href="/search/">
+      <strong>Recherche</strong>
+      <span>Maquette : images sur la caméra. Touchez pour avancer, double-touchez pour revenir.<span class="sr-only"> Avec VoiceOver : boutons Écran suivant et Écran précédent.</span></span>
+    </a>
+    <a class="card" href="/scan.html?ui=guide&amp;route=Classe%20%E2%86%92%20Ascenseur">
+      <strong>Itinéraire complet</strong>
+      <span>Scan, localisation, classe, puis ascenseur (vrai scan Immersal + guidage AR).</span>
+    </a>
+    <a class="card" href="/scan.html?fake=5">
+      <strong>Scan</strong>
+      <span>Scan guidé en AR. Localisation simulée : validée après 5 points.</span>
+    </a>
+    <a class="card" href="/settings/">
+      <strong>Réglages</strong>
+      <span>Taille du texte.</span>
+    </a>
+    <p class="small"><a href="/ar.html">Page AR complète <span aria-hidden="true">→</span></a></p>
+  </main>
+</body>
+</html>

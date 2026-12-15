@@ -18,3 +18,11 @@ $('reset').onclick = () => {
   $('larger').focus() // the reset button hides itself: keep the focus on the page
 }
 render(getTextScale())
+
+// "Retour": back to the page we came from (the route, the test pages…), else home.
+$('back').onclick = (e) => {
+  if (document.referrer.startsWith(location.origin) && history.length > 1) {
+    e.preventDefault()
+    history.back()
+  }
+}

@@ -18,6 +18,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         home: resolve('client/index.html'),
+        tests: resolve('client/tests.html'),
         ar: resolve('client/ar.html'),
         editor: resolve('client/editor.html'),
         scan: resolve('client/scan.html'),
