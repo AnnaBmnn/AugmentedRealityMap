@@ -18,6 +18,7 @@ import {bootXr, createFrameTracker, fullWindowCanvas, installErrorHandlers, loca
 import {createOnboarding} from './onboarding.js'
 import {createGuide} from './guide.js'
 import {announce, focus} from './a11y.js'
+import {getTextScale} from './text-size.js'
 
 const params = new URLSearchParams(location.search)
 const CFG = {
@@ -83,7 +84,7 @@ async function loadContent() {
   for (const poi of pois) {
     const mapId = poi.mapId ?? active[0]
     if (!state.maps.has(mapId)) continue
-    const marker = makePoiMarker(poi)
+    const marker = makePoiMarker(poi, {labelScale: getTextScale()}) // labels follow the text size setting
     mapEntry(mapId).root.add(marker)
     poi._marker = marker
     poi._mapId = mapId
@@ -225,7 +226,7 @@ function drawPlan() {
   const entry = id != null && state.maps.get(id)
   if (!entry?.fixed) {
     ctx.fillStyle = '#9aa3b2'
-    ctx.font = '14px system-ui'
+    ctx.font = `${14 * getTextScale()}px system-ui`
     ctx.textAlign = 'center'
     ctx.fillText('Pas encore localisé…', size / 2, size / 2)
     return
@@ -284,7 +285,7 @@ function drawPlan() {
   }
 
   // POIs of this map.
-  ctx.font = '600 12px system-ui'
+  ctx.font = `600 ${12 * getTextScale()}px system-ui`
   ctx.textAlign = 'center'
   for (const p of state.pois) {
     if (p._mapId !== id || !p._marker) continue
@@ -333,7 +334,7 @@ function drawPlan() {
   ctx.stroke()
   ctx.fillStyle = '#9aa3b2'
   ctx.textAlign = 'left'
-  ctx.font = '11px system-ui'
+  ctx.font = `${11 * getTextScale()}px system-ui`
   ctx.fillText(`${metres} m`, 12, size - 20)
 }
 

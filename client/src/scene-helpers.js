@@ -28,7 +28,7 @@ export function makeLabel(text, {color = '#1f6feb', height = 0.14} = {}) {
 }
 
 /** A POI marker: pin + label. Position is in map coordinates. */
-export function makePoiMarker(poi) {
+export function makePoiMarker(poi, {labelScale = 1} = {}) {
   const color = poi.color || '#1f6feb'
   const group = new THREE.Group()
   group.name = `poi:${poi.id}`
@@ -43,8 +43,9 @@ export function makePoiMarker(poi) {
     new THREE.MeshBasicMaterial({color, depthTest: false, transparent: true, opacity: 0.7}),
   )
   stem.position.y = 0.125
-  const label = makeLabel(poi.name || 'POI', {color})
-  label.position.y = 0.36
+  const labelHeight = 0.14 * labelScale
+  const label = makeLabel(poi.name || 'POI', {color, height: labelHeight})
+  label.position.y = 0.29 + labelHeight / 2 // bottom edge just above the stem
   group.add(pin, stem, label)
   group.position.fromArray(poi.position)
   return group

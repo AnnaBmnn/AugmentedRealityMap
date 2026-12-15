@@ -2,7 +2,11 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8" />
-  <script>document.documentElement.style.setProperty('--ts', localStorage.getItem('text-scale') || 1) // text size, see src/text-size.js</script>
+  <script>
+    // Text size (see src/text-size.js). Also on pageshow: a page restored by "Retour" keeps its old styles.
+    { const ts = () => document.documentElement.style.setProperty('--ts', localStorage.getItem('text-scale') || 1)
+      ts(); addEventListener('pageshow', ts); addEventListener('storage', ts) }
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
   <title>AR Indoor Map</title>
   <link rel="stylesheet" href="/src/style.css" />

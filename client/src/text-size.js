@@ -6,6 +6,7 @@
 export const STEPS = [1, 1.25, 1.5, 1.75, 2]
 const KEY = 'text-scale'
 
+/** The current scale (1 = default). Canvas text (AR labels, plan) multiplies its px by it. */
 export function getTextScale() {
   const v = Number(localStorage.getItem(KEY))
   return STEPS.includes(v) ? v : 1
