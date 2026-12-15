@@ -134,6 +134,7 @@ export function showError(err, where) {
   if (!el) {
     el = document.createElement('pre')
     el.id = 'errorPanel'
+    el.setAttribute('role', 'alert') // read by VoiceOver as soon as it appears
     el.style.cssText =
       'position:fixed;left:8px;right:8px;top:56px;z-index:50;max-height:50vh;overflow:auto;margin:0;padding:10px;' +
       'background:rgba(60,8,8,.92);color:#ffd7d5;font:11px/1.4 ui-monospace,monospace;white-space:pre-wrap;border-radius:8px'

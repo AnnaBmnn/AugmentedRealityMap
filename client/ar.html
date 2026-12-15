@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
@@ -14,13 +14,13 @@
   <script src="/external/xr/xr.js" async crossorigin="anonymous" data-preload-chunks="slam"></script>
 </head>
 <body>
-  <div id="start">
+  <div id="start" lang="en">
     <div>
       <h1>AR Indoor Map</h1>
       <p>Point your phone at the room and hold still for a second. Your position is found with Immersal VPS, then tracked with 8th Wall SLAM.</p>
       <button id="startBtn" class="primary">Start AR</button>
-      <p style="margin-top:16px"><a href="/ar.html?scan=1" style="color:var(--muted)">Guided scan (onboarding) →</a></p>
-      <p id="startErr" style="color:var(--err);margin-top:16px"></p>
+      <p style="margin-top:16px"><a href="/ar.html?scan=1" style="color:var(--muted)">Guided scan (onboarding) <span aria-hidden="true">→</span></a></p>
+      <p id="startErr" role="alert" style="color:var(--err);margin-top:16px"></p>
     </div>
   </div>
 
@@ -40,16 +40,17 @@
         <li>Visez un point avec le cercle et <b>gardez le téléphone immobile</b> : il change de couleur.</li>
         <li>Tournez-vous lentement jusqu'à ce que <b>tout devienne vert</b>.</li>
       </ol>
+      <p class="sr-only">Avec VoiceOver, des messages vous disent de quel côté tourner et quand un point est scanné. Tenez le téléphone droit devant vous, à hauteur des yeux.</p>
       <div id="loadingLoader" class="loader" role="status"><span class="spinner" aria-hidden="true"></span><span id="loadingText">Chargement en cours…</span></div>
       <button id="loadingGoBtn" class="primary big hidden">Commencer</button>
     </div>
   </div>
 
-  <canvas id="camerafeed"></canvas>
+  <canvas id="camerafeed" aria-hidden="true"></canvas>
 
   <div id="scanHud" class="hidden">
-    <div class="progress">
-      <div class="progress-label"><span>Scan des environs</span><span id="progressCount">0 / 0</span></div>
+    <div id="progress" class="progress" role="progressbar" aria-label="Scan des environs" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+      <div class="progress-label" aria-hidden="true"><span>Scan des environs</span><span id="progressCount">0 / 0</span></div>
       <div class="progress-track"><div id="progressBar"></div></div>
     </div>
     <div id="reticle" class="aim" aria-hidden="true">
@@ -61,20 +62,20 @@
     </div>
     <div id="edgeLeft" class="edge hidden" aria-hidden="true">‹</div>
     <div id="edgeRight" class="edge hidden" aria-hidden="true">›</div>
-    <div id="hint" class="pill loading">Chargement en cours, veuillez patienter…</div>
+    <div id="hint" class="pill loading" tabindex="-1">Chargement en cours, veuillez patienter…</div>
   </div>
 
   <div id="success" class="hidden">
     <div class="intro-card">
-      <div class="check">✓</div>
+      <div class="check" aria-hidden="true">✓</div>
       <h1>Localisation trouvée</h1>
       <p id="successText">Vous êtes localisé.</p>
     </div>
   </div>
 
-  <div class="hud top">
-    <span class="pill" id="trackPill"><span class="dot"></span>SLAM: starting</span>
-    <span class="pill" id="locPill"><span class="dot"></span>Not localized</span>
+  <div class="hud top" lang="en" inert>
+    <span class="pill" id="trackPill"><span class="dot" aria-hidden="true"></span>SLAM: starting</span>
+    <span class="pill" id="locPill" role="status"><span class="dot" aria-hidden="true"></span>Not localized</span>
   </div>
 
   <div id="arrowHud" class="hidden" aria-hidden="true">
@@ -84,27 +85,27 @@
     </svg>
   </div>
   <div class="pill hidden" id="nav"></div>
-  <div class="pill hidden" id="toast"></div>
-  <div id="debug"></div>
+  <div class="pill hidden" id="toast" aria-hidden="true"></div>
+  <div id="debug" lang="en"></div>
 
-  <div id="planModal" class="hidden">
+  <div id="planModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="planTitle">
     <div class="plan-card">
       <div class="plan-head">
-        <strong>Plan</strong>
+        <strong id="planTitle">Plan</strong>
         <span class="plan-hint">Vous regardez vers le haut</span>
         <button id="planClose" aria-label="Fermer">✕</button>
       </div>
-      <canvas id="planCanvas"></canvas>
+      <canvas id="planCanvas" role="img" aria-label="Plan vu de dessus : les points du scan, votre position et la destination. Le haut du plan est la direction où vous regardez."></canvas>
     </div>
   </div>
 
-  <div class="hud bottom">
+  <div class="hud bottom" lang="en" inert>
     <button id="locBtn" class="primary">Localize</button>
-    <button id="autoBtn" class="on">Auto</button>
-    <select id="poiSelect"><option value="">Go to…</option></select>
+    <button id="autoBtn" class="on" aria-pressed="true">Auto</button>
+    <select id="poiSelect" aria-label="Go to"><option value="">Go to…</option></select>
     <button id="planBtn">Plan</button>
-    <button id="cloudBtn">Points</button>
-    <button id="debugBtn">Debug</button>
+    <button id="cloudBtn" aria-pressed="false">Points</button>
+    <button id="debugBtn" aria-pressed="false">Debug</button>
   </div>
 
   <!-- Wayfinding UI (?ui=guide): see src/guide.js -->
@@ -115,13 +116,14 @@
         Fermer
       </a>
     </div>
-    <div id="gPill" class="g-pill wait" role="status" aria-live="polite">
-      <div>
+    <div id="gPill" class="g-pill wait">
+      <span id="gSr" class="sr-only">Localisation en cours</span>
+      <div aria-hidden="true">
         <svg class="g-steps" viewBox="0 0 34 34" aria-hidden="true"><path d="M2 30h8v-8h8v-8h8V6h6" fill="none" stroke="#000" stroke-width="5" stroke-linejoin="miter"/></svg>
         <span id="gDist" class="g-dist">Localisation…</span>
       </div>
       <span class="g-sep"></span>
-      <div>
+      <div aria-hidden="true">
         <svg id="gArrow" class="g-arrow" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 4L8 20h9v20h10V20h9z" fill="#000"/></svg>
       </div>
     </div>
@@ -142,7 +144,8 @@
     <div class="g-card">
       <div class="g-label">Destination</div>
       <div id="gDest" class="g-dest">—</div>
-      <div class="g-stats">
+      <p id="gStatsSr" class="sr-only">Distance restante et temps estimé inconnus</p>
+      <div class="g-stats" aria-hidden="true">
         <div><b id="gRemaining">—</b><span>Distance restante</span></div>
         <span class="g-sep"></span>
         <div><b id="gTime">—</b><span>Temps estimé</span></div>
@@ -150,7 +153,7 @@
     </div>
   </div>
 
-  <div class="credit">Powered by 8th Wall Engine © Niantic Spatial · Immersal VPS</div>
+  <div class="credit" lang="en">Powered by 8th Wall Engine © Niantic Spatial · Immersal VPS</div>
   <script type="module" src="/src/ar.js"></script>
 </body>
 </html>

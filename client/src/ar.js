@@ -17,6 +17,7 @@ import {loadPointCloud, makePoiMarker} from './scene-helpers.js'
 import {bootXr, createFrameTracker, fullWindowCanvas, installErrorHandlers, localizeFrame, showError} from './xr-shared.js'
 import {createOnboarding} from './onboarding.js'
 import {createGuide} from './guide.js'
+import {announce, focus} from './a11y.js'
 
 const params = new URLSearchParams(location.search)
 const CFG = {
@@ -153,6 +154,7 @@ function toast(text) {
   const el = $('toast')
   el.textContent = text
   el.classList.remove('hidden')
+  announce(text) // the toast itself is aria-hidden: it vanishes before VoiceOver gets to it
   clearTimeout(toast.t)
   toast.t = setTimeout(() => el.classList.add('hidden'), 3000)
 }
@@ -173,6 +175,7 @@ async function ensureCloud(id) {
 async function toggleCloud() {
   state.showCloud = !state.showCloud
   $('cloudBtn').classList.toggle('on', state.showCloud)
+  $('cloudBtn').setAttribute('aria-pressed', state.showCloud)
   for (const id of state.maps.keys()) (await ensureCloud(id)).visible = state.showCloud
 }
 
@@ -186,6 +189,7 @@ const plan = {open: false, mapId: null, points: null}
 async function openPlan() {
   plan.open = true
   $('planModal').classList.remove('hidden')
+  focus($('planClose'))
   const id = currentMapId()
   if (id != null && plan.mapId !== id) {
     plan.mapId = id
@@ -197,6 +201,7 @@ async function openPlan() {
 const closePlan = () => {
   plan.open = false
   $('planModal').classList.add('hidden')
+  focus($('planBtn'))
 }
 
 /** The map we're navigating in: the current target's map, else the last localized one. */
@@ -559,7 +564,7 @@ function horizDist(a, b) {
 // UI
 // ---------------------------------------------------------------------------
 function setPill(el, level, text) {
-  el.innerHTML = `<span class="dot ${level}"></span>${text}`
+  el.innerHTML = `<span class="dot ${level}" aria-hidden="true"></span>${text}`
 }
 const setLoc = (level, text) => setPill($('locPill'), level, text)
 
@@ -601,14 +606,17 @@ function wireUi() {
   $('autoBtn').onclick = () => {
     state.auto = !state.auto
     $('autoBtn').classList.toggle('on', state.auto)
+    $('autoBtn').setAttribute('aria-pressed', state.auto)
   }
   $('cloudBtn').onclick = () => toggleCloud().catch((e) => setLoc('err', e.message))
   $('planBtn').onclick = () => (plan.open ? closePlan() : openPlan().catch((e) => showError(e, 'plan')))
   $('planClose').onclick = closePlan
   $('planModal').onclick = (e) => e.target === $('planModal') && closePlan()
+  addEventListener('keydown', (e) => e.key === 'Escape' && plan.open && closePlan())
   $('debugBtn').onclick = () => {
     state.debug = !state.debug
     $('debugBtn').classList.toggle('on', state.debug)
+    $('debugBtn').setAttribute('aria-pressed', state.debug)
   }
   $('poiSelect').onchange = (e) => {
     const v = e.target.value
@@ -688,6 +696,14 @@ async function start() {
   wireUi()
   startXr()
   $('start').classList.add('hidden')
+  showHud()
+}
+
+/** The HUD sits under the start and scan screens: keep VoiceOver out of it until
+ *  the AR runs, then put the VoiceOver cursor on the guidance. */
+function showHud() {
+  for (const el of document.querySelectorAll('.hud')) el.inert = false
+  focus(guide ? $('gPill') : $('locPill'))
 }
 
 $('startBtn').onclick = () => start().catch((e) => showError(e, 'start'))
@@ -703,12 +719,13 @@ const onb =
         mapName: (id) => state.mapNames?.[id],
         // The map is only shown once it is anchored with a metric (post-init) pose.
         settled: () => state.tracking !== 'LIMITED' && !state.snapNext,
-        onDone: () => {},
+        onDone: showHud,
       })
     : null
 if (onb && params.get('fake')) {
   state.auto = false // fake localization (test flow): never call Immersal
   $('autoBtn').classList.remove('on')
+  $('autoBtn').setAttribute('aria-pressed', 'false')
 }
 if (onb) {
   $('scanStartBtn').onclick = async () => {

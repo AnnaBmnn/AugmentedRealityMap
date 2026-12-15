@@ -11,6 +11,7 @@
 // AR map takes over in the same session — no page change, no second init.
 
 import * as THREE from 'three'
+import {announce, focus} from './a11y.js'
 
 const query = new URLSearchParams(location.search)
 const CFG = {
@@ -28,6 +29,7 @@ const CFG = {
   stepDist: 1.6, // m from the start position
   stepReach: 1.0, // m; validated once the user is this close (≈ one step forward)
   waveMs: 1400, // green wave duration before handing over to the map
+  speakStableMs: 900, // VoiceOver: a hint is read once it has stayed this long (no chatter)
 }
 
 const COLORS = {
@@ -91,12 +93,15 @@ export function createOnboarding({tracker, localize, busy, fails, mapName, settl
     $('intro').classList.add('hidden')
     $('loading').classList.remove('hidden')
     $('loadingText').textContent = 'Chargement du moteur AR…'
+    focus($('loading').querySelector('h1')) // VoiceOver reads the steps while the engine loads
   }
 
   // The steps screen stays until the user taps "Commencer" (shown once the camera runs).
   $('loadingGoBtn').onclick = () => {
     s.loadingDone = true
     $('loading').classList.add('hidden')
+    $('scanHud').inert = false
+    focus($('hint'))
     mark('loading-hidden')
   }
 
@@ -104,11 +109,13 @@ export function createOnboarding({tracker, localize, busy, fails, mapName, settl
     mark('engine-loaded')
     $('loadingText').textContent = 'Démarrage de la caméra…'
     $('scanHud').classList.remove('hidden')
+    $('scanHud').inert = !s.loadingDone // under the steps screen until "Commencer"
   }
 
   function failedToStart() {
     $('loading').classList.add('hidden')
     $('intro').classList.remove('hidden')
+    focus($('scanStartBtn'))
   }
 
   /** SLAM starts with the camera exactly at its configured origin, so the ring can
@@ -213,7 +220,9 @@ export function createOnboarding({tracker, localize, busy, fails, mapName, settl
       }
       const rel = Math.atan2(tmp.x, -tmp.z) - Math.atan2(fwd.x, -fwd.z)
       const wrapped = Math.atan2(Math.sin(rel), Math.cos(rel))
-      if (!nearestIdle || Math.abs(wrapped) < Math.abs(nearestIdle.rel)) nearestIdle = {rel: wrapped, angle}
+      // pitch: how far above (+) or below (−) the aim the dot is, for VoiceOver cues
+      const pitch = Math.atan2(tmp.y, Math.hypot(tmp.x, tmp.z)) - Math.asin(THREE.MathUtils.clamp(fwd.y, -1, 1))
+      if (!nearestIdle || Math.abs(wrapped) < Math.abs(nearestIdle.rel)) nearestIdle = {rel: wrapped, angle, pitch}
     }
 
     for (const d of s.dots) {
@@ -274,6 +283,7 @@ export function createOnboarding({tracker, localize, busy, fails, mapName, settl
     $('edgeRight').classList.toggle('hidden', !showEdge || nearestIdle.rel <= 0)
 
     updateHint(posed, steady, aimed, now, phase1)
+    speakHint(now, won ? null : spokenCue(posed, steady, aimed, phase1, showEdge, nearestIdle))
 
     // Hand over once localized, the wave has played, and metric tracking is ready.
     const waved = !s.ringShown || now - s.found?.at > CFG.waveMs // let the ring's green wave play
@@ -288,6 +298,7 @@ export function createOnboarding({tracker, localize, busy, fails, mapName, settl
     s.goShown = true
     $('loadingLoader').classList.add('hidden')
     $('loadingGoBtn').classList.remove('hidden')
+    focus($('loadingGoBtn'))
   }
 
   function scanDot(d) {
@@ -296,6 +307,10 @@ export function createOnboarding({tracker, localize, busy, fails, mapName, settl
     d.charge = 0
     navigator.vibrate?.(30)
     updateProgress()
+    if (!d.step) {
+      const n = ringDots().length
+      announce(`Point scanné, ${ringDots().filter((x) => x.scanned).length} sur ${n}`, {dedupeMs: 0})
+    }
     if (!CFG.fakeAfter) localize()
     else if (!d.step && ++s.fakeScanned >= CFG.fakeAfter) onFix({map: null})
     // Full lap of the ring without a fix: start another one.
@@ -318,6 +333,10 @@ export function createOnboarding({tracker, localize, busy, fails, mapName, settl
     $('progressBar').style.width = `${n ? (done / n) * 100 : 0}%`
     $('progressBar').classList.toggle('found', won)
     $('progressBar').classList.toggle('step', !!s.phase1)
+    const bar = $('progress')
+    bar.setAttribute('aria-valuemax', n)
+    bar.setAttribute('aria-valuenow', done)
+    bar.setAttribute('aria-valuetext', won ? 'Localisation trouvée' : `${done} point${done > 1 ? 's' : ''} sur ${n}`)
   }
 
   function updateHint(posed, steady, aimed, now, phase1) {
@@ -347,12 +366,39 @@ export function createOnboarding({tracker, localize, busy, fails, mapName, settl
     el.classList.toggle('loading', loading)
   }
 
+  /** VoiceOver can't see the dots: read the hint, plus which way to turn when no
+   *  dot is on screen. A message is read once it has held for speakStableMs, so the
+   *  quick flips ("Plus lentement…" / "Ne bougez plus…") don't flood VoiceOver. */
+  function speakHint(now, cue) {
+    if (!tracker.prev) return // the loader already says it is loading
+    let text = cue || $('hint').textContent.replace(' · analyse…', '')
+    if (/^Localisation trouvée ?!?$/.test(text)) return // onFix and finish() announce it
+    if (text !== s.sr?.text) s.sr = {text, since: now}
+    else if (!s.sr.spoken && now - s.sr.since > CFG.speakStableMs) {
+      s.sr.spoken = true
+      if (text !== s.srLast) announce(text, {dedupeMs: 0})
+      s.srLast = text
+    }
+  }
+
+  /** Where the nearest dot is, in words, for someone who can't see it. */
+  function spokenCue(posed, steady, aimed, phase1, showEdge, near) {
+    if (!posed || phase1 || s.found || !near) return null
+    if (showEdge) return `Tournez-vous lentement vers la ${near.rel > 0 ? 'droite' : 'gauche'}`
+    if (aimed || !steady) return null // "Ne bougez plus…" / "Plus lentement…" say it already
+    const tol = CFG.aimAngle * 0.8
+    if (Math.abs(near.rel) > tol) return `Un point un peu à ${near.rel > 0 ? 'droite' : 'gauche'}`
+    if (Math.abs(near.pitch) > tol) return `Un point un peu plus ${near.pitch > 0 ? 'haut' : 'bas'}`
+    return null
+  }
+
   /** First VPS fix: green wave over the ring (if it is showing). */
   function onFix(res) {
     if (s.found || !camera) return
     const now = performance.now()
     s.found = {map: res.map, at: now}
     mark('found')
+    announce('Localisation trouvée', {dedupeMs: 0})
     replayWave(now)
     navigator.vibrate?.([60, 40, 120])
   }
@@ -377,6 +423,7 @@ export function createOnboarding({tracker, localize, busy, fails, mapName, settl
     $('successText').textContent = name ? `Vous êtes dans « ${name} ».` : 'Vous êtes localisé.'
     $('scanHud').classList.add('hidden')
     $('success').classList.remove('hidden')
+    announce(`Localisation trouvée. ${$('successText').textContent}`, {dedupeMs: 0})
     for (const d of s.dots) {
       scene.remove(d.group)
       d.core.material.dispose()
