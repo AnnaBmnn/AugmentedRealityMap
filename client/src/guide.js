@@ -1,7 +1,7 @@
 // Wayfinding UI (?ui=guide): instruction pill, destination card, voice guidance.
 // ar.js computes the navigation (target, distances, bearing); this only displays it.
 
-import {announce} from './a11y.js'
+import {announce, setVoice, speak, voiceOn} from './a11y.js'
 
 const WALK_SPEED = 1.0 // m/s, a calm indoor pace, for "Temps estimé"
 
@@ -11,36 +11,27 @@ export function createGuide() {
   document.body.classList.add('guide')
   $('guide').classList.remove('hidden')
 
-  let muted = localStorage.getItem('guide-muted') === '1'
+  // Speaker button = the voice guide switch (also in Réglages), see a11y.js.
   const soundBtn = $('gSound')
   const syncSound = () => {
-    soundBtn.classList.toggle('muted', muted)
-    soundBtn.setAttribute('aria-label', muted ? 'Activer le guidage vocal' : 'Couper le guidage vocal')
+    soundBtn.classList.toggle('muted', !voiceOn())
+    soundBtn.setAttribute('aria-pressed', voiceOn())
   }
+  soundBtn.setAttribute('aria-label', 'Guidage vocal')
   syncSound()
   soundBtn.onclick = () => {
-    muted = !muted
-    localStorage.setItem('guide-muted', muted ? '1' : '0')
+    setVoice(!voiceOn())
     syncSound()
-    if (muted) speechSynthesis?.cancel()
-    else say(last.spoken || 'Guidage vocal activé')
+    if (voiceOn()) speak(last.spoken || 'Guidage vocal activé')
+    else announce('Guidage vocal coupé', {dedupeMs: 0})
   }
-  // iOS only lets speech start from a user gesture: unlock it on the first tap.
-  addEventListener('pointerdown', () => {
-    if (window.speechSynthesis) speechSynthesis.speak(new SpeechSynthesisUtterance(''))
-  }, {once: true})
 
   const last = {}
 
-  // Spoken guidance uses the browser's voice. Muted (e.g. by a VoiceOver user who
-  // would rather hear VoiceOver's own voice), it goes to VoiceOver instead.
+  /** Route directions: aloud if the voice guide is on, else through VoiceOver. */
   function say(text) {
     last.spoken = text
-    if (muted || !window.speechSynthesis) return announce(text)
-    speechSynthesis.cancel()
-    const u = new SpeechSynthesisUtterance(text)
-    u.lang = 'fr-CA'
-    speechSynthesis.speak(u)
+    announce(text, {dedupeMs: 0})
   }
 
   /**

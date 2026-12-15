@@ -37,7 +37,7 @@ export function startPngFlow(images, {alts = []} = {}) {
     overlay.src = images[index]
     overlay.alt = describe(index)
     counter.textContent = `${index + 1} / ${images.length}`
-    if (speak) announce(describe(index), {dedupeMs: 0})
+    if (speak) announce(describe(index), {dedupeMs: 0, voice: false}) // VoiceOver only
   }
 
   images.forEach((src) => { new Image().src = src }) // preload: instant switching

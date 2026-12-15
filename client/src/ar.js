@@ -154,7 +154,9 @@ function toast(text) {
   const el = $('toast')
   el.textContent = text
   el.classList.remove('hidden')
-  announce(text) // the toast itself is aria-hidden: it vanishes before VoiceOver gets to it
+  // The toast itself is aria-hidden (it vanishes before VoiceOver gets to it).
+  // Aloud only without the guide: with it, guide.say() already speaks these events.
+  announce(text, {voice: !guide})
   clearTimeout(toast.t)
   toast.t = setTimeout(() => el.classList.add('hidden'), 3000)
 }

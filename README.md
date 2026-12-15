@@ -37,7 +37,8 @@ npm run maps         # list the maps on your Immersal account
 
 - **Mock-up flows** (`onboarding/`, `directions/`, `search/`): each image has a description, the `ALTS` list in the page's `main.js`. Keep it in step with `images/`. Hidden **Écran suivant** / **Écran précédent** buttons replace the taps, which VoiceOver intercepts.
 - **Scan:** VoiceOver can't see the dots, so it reads the hint once the hint has held for `CFG.speakStableMs`, which way to turn or tilt toward the nearest dot, each scanned dot, and the fix. Messages go through the live region in `src/a11y.js`.
-- **Guidance (`?ui=guide`):** the pill and the card have text versions (distance plus "à droite", "tout droit", and so on). They are not live regions because they change every frame. Muting the guide's voice sends its messages to VoiceOver instead.
+- **Guidance (`?ui=guide`):** the pill and the card have text versions (distance plus "à droite", "tout droit", and so on). They are not live regions because they change every frame.
+- **Voice guide** (Réglages, or the guide's speaker button; on by default): the scan steps, scan cues and route directions are read aloud with `speechSynthesis`, no VoiceOver needed. Each message goes down one channel only (`announce()` in `src/a11y.js`): aloud when the voice guide is on, to VoiceOver when it is off. VoiceOver users should turn it off.
 
 ## URL flags (AR page)
 

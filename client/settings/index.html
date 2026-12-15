@@ -33,6 +33,21 @@
     .stepper button:focus-visible { outline: 3px solid #5ec8f8; outline-offset: 2px; }
     #value { flex: 1; text-align: center; font-size: calc(20px * var(--ts, 1)); font-weight: 700; font-variant-numeric: tabular-nums; }
     .preview { margin: 18px 0 0; padding-top: 16px; border-top: 1px solid #30363d; color: #c9d1d9; }
+    section + section { margin-top: 16px; }
+    .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .switch-row h2 { margin: 0; }
+    .switch {
+      flex: none; position: relative; width: 64px; height: 36px; border-radius: 999px; padding: 0;
+      border: 1px solid #30363d; background: #1f2630; cursor: pointer;
+    }
+    .switch::after {
+      content: ''; position: absolute; top: 3px; left: 3px; width: 28px; height: 28px; border-radius: 50%;
+      background: #8b949e; transition: transform .2s, background .2s;
+    }
+    .switch[aria-checked="true"] { background: #1f6feb; border-color: #1f6feb; }
+    .switch[aria-checked="true"]::after { transform: translateX(28px); background: #fff; }
+    .switch:focus-visible { outline: 3px solid #5ec8f8; outline-offset: 2px; }
+    .note { margin: 12px 0 0; color: #8b949e; font-size: calc(14px * var(--ts, 1)); }
     #reset { margin-top: 16px; background: none; border: 0; padding: 8px 0; color: #8b949e; font: inherit; text-decoration: underline; cursor: pointer; }
   </style>
 </head>
@@ -49,6 +64,13 @@
       </div>
       <p class="preview">Aperçu : Direction Bibliothèque, 12 mètres, tout droit.</p>
       <button id="reset" type="button">Revenir à la taille par défaut</button>
+    </section>
+    <section aria-labelledby="voiceTitle">
+      <div class="switch-row">
+        <h2 id="voiceTitle">Guidage vocal</h2>
+        <button id="voice" class="switch" type="button" role="switch" aria-checked="true" aria-labelledby="voiceTitle" aria-describedby="voiceNote"></button>
+      </div>
+      <p id="voiceNote" class="note">Le téléphone lit à voix haute les indications du scan et du parcours. Avec VoiceOver, désactivez-le : VoiceOver lira les indications à la place.</p>
     </section>
   </main>
   <script type="module" src="./main.js"></script>

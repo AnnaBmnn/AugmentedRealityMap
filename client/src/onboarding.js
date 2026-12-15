@@ -11,7 +11,7 @@
 // AR map takes over in the same session — no page change, no second init.
 
 import * as THREE from 'three'
-import {announce, focus} from './a11y.js'
+import {announce, focus, speak, voiceOn} from './a11y.js'
 
 const query = new URLSearchParams(location.search)
 const CFG = {
@@ -94,6 +94,8 @@ export function createOnboarding({tracker, localize, busy, fails, mapName, settl
     $('loading').classList.remove('hidden')
     $('loadingText').textContent = 'Chargement du moteur AR…'
     focus($('loading').querySelector('h1')) // VoiceOver reads the steps while the engine loads
+    // Voice guide: say the steps aloud too (VoiceOver reads them from the focus).
+    if (voiceOn()) speak("Trouvons où vous êtes. Des points vont apparaître autour de vous. Visez un point avec le cercle et gardez le téléphone immobile. Tournez-vous lentement jusqu'à ce que tout devienne vert.")
   }
 
   // The steps screen stays until the user taps "Commencer" (shown once the camera runs).
